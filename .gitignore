@@ -1,0 +1,22 @@
+# Rust build artifacts
+/target
+**/target
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test output
+/tmp/
+*.log
+
+# Environment files
+.env
+.env.local
