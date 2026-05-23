@@ -2,6 +2,7 @@
 members = [
     "crates/common",
     "crates/log-generator",
+    "crates/log-collector",
 ]
 resolver = "2"
 
@@ -35,6 +36,9 @@ rand = { version = "0.8", features = ["small_rng"] }
 # Error handling
 thiserror = "1"
 anyhow = "1"
+
+# File watching
+notify = "6"
 
 # Internal crates
 dls-common = { path = "crates/common" }

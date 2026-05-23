@@ -151,6 +151,14 @@ async fn main() -> Result<()> {
     // Buffer for batching output
     let mut buf = Vec::with_capacity(cli.batch_size * 512);
 
+    fn effective_batch_count(batch_size: usize, rate: u64) -> usize {
+        if rate == 0 {
+            batch_size
+        } else {
+            std::cmp::max(1, std::cmp::min(batch_size, rate as usize))
+        }
+    }
+
     // Use async file or stdout
     match &cli.output {
         Some(path) => {
@@ -173,6 +181,7 @@ async fn main() -> Result<()> {
                     Some(max) => cli.batch_size.min((max - total_written) as usize),
                     None => cli.batch_size,
                 };
+                let batch_count = effective_batch_count(batch_count, cli.rate);
 
                 rate_limiter.acquire(batch_count).await;
 
@@ -211,6 +220,7 @@ async fn main() -> Result<()> {
                     Some(max) => cli.batch_size.min((max - total_written) as usize),
                     None => cli.batch_size,
                 };
+                let batch_count = effective_batch_count(batch_count, cli.rate);
 
                 // For stdout, we can't use async sleep easily with sync writer.
                 // Use a simpler blocking approach when rate > 0.
@@ -250,7 +260,7 @@ async fn main() -> Result<()> {
 
     if cli.rate > 0 {
         let rate_accuracy = (actual_rate / cli.rate as f64) * 100.0;
-        if rate_accuracy < 90.0 || rate_accuracy > 110.0 {
+        if !(90.0..=110.0).contains(&rate_accuracy) {
             warn!(
                 target_rate = cli.rate,
                 actual_rate = format!("{:.0}", actual_rate),
